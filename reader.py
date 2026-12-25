@@ -12,10 +12,14 @@ import time
 import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
 
-import cv2
-import numpy as np
-import onnxruntime as ort
+# onnxruntime varsayılan olarak Microsoft'a kullanım bilgisi gönderir; yüklenmeden önce kapatılır
+os.environ["ORT_DISABLE_TELEMETRY"] = "1"
 
+import cv2  # noqa: E402
+import numpy as np  # noqa: E402
+import onnxruntime as ort  # noqa: E402
+
+ort.disable_telemetry_events()
 ort.set_default_logger_severity(3)
 
 from homr import main as homr  # noqa: E402

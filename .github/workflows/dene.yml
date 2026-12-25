@@ -18,4 +18,6 @@ jobs:
           s=$(date +%s); for i in $(seq 60); do curl -s -m 2 http://$IP:8080/ && break; sleep 1; done; echo " açılış $(( $(date +%s) - s )) sn"
           python tests/check.py http://$IP:8080 deneme && K=0 || K=$?
           docker exec okuyucu sh -c 'cat /sys/fs/cgroup/memory.peak; ls -A /dev/shm /tmp; id -un'
-          docker logs okuyucu 2>&1 | tail -20; exit $K
+          docker logs okuyucu 2>&1 | tail -20
+          if docker logs okuyucu 2>&1 | grep -qi telemetry || [ -n "$(docker exec okuyucu ls -A /tmp /dev/shm | grep -v ':$')" ]; then echo 'HATA  kullanım bilgisi ya da kalan dosya'; K=1; else echo 'tamam kullanım bilgisi gönderilmiyor, geride dosya kalmıyor'; fi
+          exit $K

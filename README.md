@@ -2,7 +2,7 @@
 
 Piyano Sınav Asistanı'nın nota okuma sunucusu. Bir sayfa resmi alır, notaları (MusicXML) ve sayfadaki yazıları döndürür.
 
-Sayfa yalnızca bellekte işlenir ve okuma bitince silinir. Resim, nota ve yazı ne saklanır ne de kayıtlara yazılır.
+Sayfa yalnızca bellekte işlenir ve okuma bitince silinir. Resim, nota ve yazı ne saklanır ne de kayıtlara yazılır. Kullanılan kitaplıkların kullanım bilgisi göndermesi kapalıdır.
 
 ## İstek
 

@@ -1,5 +1,7 @@
 FROM python:3.13-slim
 RUN apt-get update && apt-get install -y --no-install-recommends tesseract-ocr ca-certificates curl && rm -rf /var/lib/apt/lists/*
+# onnxruntime'ın Microsoft'a kullanım bilgisi göndermesi kapalı
+ENV ORT_DISABLE_TELEMETRY=1
 WORKDIR /srv
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
@@ -12,4 +14,4 @@ RUN useradd -r okuyucu
 USER okuyucu
 ENV PYTHONUNBUFFERED=1 PORT=8080
 # Bir kopya aynı anda bir sayfa okur; aynı anda gelen sayfalar için kopya sayısı artar
-CMD exec gunicorn --preload -w 1 -t 300 -b 0.0.0.0:$PORT app:app
+CMD exec gunicorn --no-control-socket --preload -w 1 -t 300 -b 0.0.0.0:$PORT app:app
