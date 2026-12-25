@@ -13,9 +13,9 @@ jobs:
         run: |
           pip install -q pillow
           docker network create --internal kapali
-          docker run -d --name r --network kapali --cpus 2 --memory 4g --memory-swap 4g -e READER_KEY=deneme reader
-          IP=$(docker inspect -f '{{(index .NetworkSettings.Networks "kapali").IPAddress}}' r)
+          docker run -d --name okuyucu --network kapali --cpus 2 --memory 4g --memory-swap 4g -e READER_KEY=deneme reader
+          IP=$(docker inspect -f '{{(index .NetworkSettings.Networks "kapali").IPAddress}}' okuyucu)
           s=$(date +%s); for i in $(seq 60); do curl -s -m 2 http://$IP:8080/ && break; sleep 1; done; echo " açılış $(( $(date +%s) - s )) sn"
-          python tests/check.py http://$IP:8080 deneme; K=$?
-          docker exec r sh -c 'cat /sys/fs/cgroup/memory.peak; ls -A /dev/shm /tmp; id -un'
-          docker logs r 2>&1 | tail -20; exit $K
+          python tests/check.py http://$IP:8080 deneme && K=0 || K=$?
+          docker exec okuyucu sh -c 'cat /sys/fs/cgroup/memory.peak; ls -A /dev/shm /tmp; id -un'
+          docker logs okuyucu 2>&1 | tail -20; exit $K
