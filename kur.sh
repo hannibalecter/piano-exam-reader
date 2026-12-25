@@ -4,6 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 AD=nota-okuyucu
 BOLGE=${BOLGE:-europe-west1}
+KOPYA=${KOPYA:-3} # aynı anda en fazla kaç sayfa okunur; harcamanın üst sınırını da bu belirler
 PROJE=$(gcloud config get-value project 2>/dev/null || true)
 if [ -z "$PROJE" ] || [ "$PROJE" = "(unset)" ]; then
   echo "Önce proje seçin: gcloud config set project PROJE_KİMLİĞİ"; exit 1
@@ -20,9 +21,13 @@ ANAHTAR=$(gcloud run services describe "$AD" --region "$BOLGE" --format=json 2>/
 
 echo "Paket derleniyor ve kuruluyor, birkaç dakika sürer…"
 gcloud run deploy "$AD" --source . --region "$BOLGE" --quiet \
-  --cpu 2 --memory 4Gi --concurrency 1 --min-instances 0 --max-instances 10 --timeout 300 \
+  --cpu 2 --memory 4Gi --concurrency 1 --min-instances 0 --max-instances "$KOPYA" --timeout 300 \
   --cpu-throttling --cpu-boost --execution-environment gen2 --allow-unauthenticated \
   --set-env-vars "READER_KEY=$ANAHTAR"
+
+# Eski paketler depolama ücreti doğurmasın: yalnızca son iki paket saklanır
+KURAL=$(mktemp); echo '[{"name":"eskiler","action":{"type":"Delete"},"condition":{"olderThan":"1d"}},{"name":"son-ikisi","action":{"type":"Keep"},"mostRecentVersions":{"keepCount":2}}]' > "$KURAL"
+gcloud artifacts repositories set-cleanup-policies cloud-run-source-deploy --location "$BOLGE" --policy "$KURAL" --no-dry-run --quiet >/dev/null || echo "Eski paketleri silme kuralı kurulamadı; kurulum etkilenmez."
 
 ADRES=$(gcloud run services describe "$AD" --region "$BOLGE" --format='value(status.url)')
 echo "Deneme sayfası okunuyor…"

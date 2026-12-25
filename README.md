@@ -32,7 +32,7 @@ Deneme: `python tests/check.py http://127.0.0.1:8080 ANAHTAR` (Pillow gerekir)
 
     git clone https://github.com/hannibalecter/piano-exam-reader && bash piano-exam-reader/kur.sh
 
-Betik yeniden çalıştırılınca sunucuyu günceller, anahtarı değiştirmez. Kullanılmayan sunucu kapanır ve ücret işlemez; en fazla 10 kopya açılır.
+Betik yeniden çalıştırılınca sunucuyu günceller, anahtarı değiştirmez. Kullanılmayan sunucu kapanır ve ücret işlemez; deneme aşamasında en fazla 3 kopya açılır (değiştirmek için: `KOPYA=10 bash kur.sh`).
 
 ## Lisans
 
