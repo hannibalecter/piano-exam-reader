@@ -1,4 +1,6 @@
 .git
 tests
+kur.sh
+.github
 __pycache__
 tessdata

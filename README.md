@@ -22,9 +22,17 @@ Yanıt: `{xml, words: [{text, conf, x, x1, y, h}], width, height, seconds}`. Sor
 
     docker build -t reader . && docker run --rm -p 8080:8080 -e READER_KEY=... reader
 
-Bir kopya aynı anda bir sayfa okur. Google Cloud Run'da `--concurrency 1` ile çalıştırılır; aynı anda gelen her sayfa için ayrı kopya açılır.
+Bir kopya aynı anda bir sayfa okur; aynı anda gelen her sayfa için ayrı kopya açılır.
 
-Deneme: `python tests/check.py http://127.0.0.1:8080 ANAHTAR sayfa.jpeg`
+Deneme: `python tests/check.py http://127.0.0.1:8080 ANAHTAR` (Pillow gerekir)
+
+## Google Cloud Run'a kurma
+
+[Google Cloud](https://console.cloud.google.com) sayfasında bir proje seçip Cloud Shell'i açın ve şunu çalıştırın:
+
+    git clone https://github.com/hannibalecter/piano-exam-reader && bash piano-exam-reader/kur.sh
+
+Betik yeniden çalıştırılınca sunucuyu günceller, anahtarı değiştirmez. Kullanılmayan sunucu kapanır ve ücret işlemez; en fazla 10 kopya açılır.
 
 ## Lisans
 

@@ -1,13 +1,20 @@
-"""Çalışan sunucuyu dener: python tests/check.py ADRES ANAHTAR sayfa.jpeg"""
+"""Çalışan sunucuyu dener: python tests/check.py ADRES ANAHTAR [sayfa.jpeg]
+Sayfa verilmezse tests/page.png okunur ve bütün notaları tek tek karşılaştırılır."""
 import io
 import json
+import os
 import sys
+import time
 import urllib.error
 import urllib.request
+import xml.etree.ElementTree as ET
+from concurrent.futures import ThreadPoolExecutor
 
 from PIL import Image, ImageDraw
 
-url, key, page = sys.argv[1:4]
+url, key = sys.argv[1].rstrip("/"), sys.argv[2]
+own = os.path.join(os.path.dirname(os.path.abspath(__file__)), "page.png")
+page = sys.argv[3] if len(sys.argv) > 3 else own
 
 
 def post(body, k=key):
@@ -46,4 +53,23 @@ for name, args, want in [
         ok = ok and body["xml"].count("<note") > 10
     bad += not ok
     print("tamam" if ok else "HATA ", name, status, body.get("error") or f"{body.get('seconds')} sn")
+if page == own:
+    from make_page import LEFT, RIGHT
+
+    def notes(body):
+        got = {"1": [], "2": []}
+        for n in ET.fromstring(body["xml"]).iter("note"):
+            if n.find("pitch") is not None:
+                got[n.findtext("staff") or "1"].append(n.findtext("pitch/step") + n.findtext("pitch/octave"))
+        return got
+
+    want = {"1": " ".join(RIGHT).split(), "2": " ".join(LEFT).split()}
+    start = time.time()
+    with ThreadPoolExecutor(3) as pool:  # aynı anda üç sayfa
+        all_ = list(pool.map(lambda _: post(good), range(3)))
+    for i, (status, body, _) in enumerate(all_):
+        ok = status == 200 and notes(body) == want and body["words"][0]["text"] == "Practice Scale"
+        bad += not ok
+        print("tamam" if ok else "HATA ", f"72 nota ve başlık, aynı anda okunan sayfa {i + 1}", status, body.get("seconds"), "sn")
+    print(f"üç sayfa toplam {time.time() - start:.0f} sn")
 sys.exit(bad > 0)
