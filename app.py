@@ -14,6 +14,8 @@ KEY = os.environ.get("READER_KEY", "")  # deneme anahtarı; üyelik gelince yeri
 if not KEY and os.environ.get("READER_OPEN") != "1":
     raise SystemExit("READER_KEY verilmeli (yalnızca yerel deneme için READER_OPEN=1).")
 SOURCE = os.environ.get("SOURCE_URL", "https://github.com/hannibalecter/piano-exam-reader")
+# Mağaza uygulamasının web görünümü bu adreslerden istek yapar (Android, iPhone)
+ORIGINS = set(filter(None, os.environ.get("ALLOWED_ORIGINS", "https://localhost,capacitor://localhost").split(",")))
 STATUS = {"too-large": 413, "bad-image": 415, "no-music": 422}
 
 
@@ -26,6 +28,13 @@ def headers(r):
     r.headers["Cache-Control"] = "no-store"
     r.headers["X-Content-Type-Options"] = "nosniff"
     r.headers["X-Source-Code"] = SOURCE  # AGPL-3.0, madde 13
+    origin = request.headers.get("Origin")
+    if origin in ORIGINS:
+        r.headers["Access-Control-Allow-Origin"] = origin
+        r.headers["Access-Control-Allow-Headers"] = "Authorization, Content-Type"
+        r.headers["Access-Control-Allow-Methods"] = "POST"
+        r.headers["Access-Control-Max-Age"] = "86400"
+    r.headers["Vary"] = "Origin"
     return r
 
 
